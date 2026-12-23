@@ -18,6 +18,9 @@
 
 #include <SD.h>
 #include <SPI.h>
+#include "src/core/display/display_manager.h"
+#include "src/core/power/power_manager.h"
+#include "src/ui/screensaver/image_screensaver.h"
 
 #include <WiFi.h>
 #include <Wire.h>
@@ -846,6 +849,8 @@ namespace DeviceWaveshareS3TouchLCD7B {
             heap_caps_free(phy_calibration);
         }
 
+        pinMode(6, INPUT_PULLDOWN);
+
         return initDisplay();
     }
 
@@ -857,6 +862,25 @@ namespace DeviceWaveshareS3TouchLCD7B {
 #if HT7_REFILL_TIMING
             logRefillTiming();
 #endif
+        }
+
+        static uint32_t last_presence_poll_ms = 0;
+        static uint32_t last_presence_keepalive_ms = 0;
+        const uint32_t now = millis();
+        if (now - last_presence_poll_ms >= 100U) {
+            last_presence_poll_ms = now;
+            if (digitalRead(6) == HIGH) {
+                if (powerManager.isInSleep()) {
+                    powerManager.wakeFromDisplaySleep("ld2410");
+                }
+                if (is_image_screensaver_visible()) {
+                    hide_image_screensaver();
+                }
+                if (now - last_presence_keepalive_ms >= 1000U) {
+                    last_presence_keepalive_ms = now;
+                    displayManager.resetActivityTimer();
+                }
+            }
         }
     }
 

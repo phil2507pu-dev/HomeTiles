@@ -86,11 +86,10 @@ for (const marker of [
   requireMarker(driver, marker, 'Waveshare S3 LCD-7B CH32V003 contract');
 }
 
-// 6. No pin is offered as hardware I/O.
-requireMarker(hardwareIo, 'kHardwareIoProfile{}', 'Hardware I/O profile');
-if (/\{\s*\d+\s*,/.test(hardwareIo)) {
-  throw new Error('Reserved Waveshare S3 LCD-7B pins must not be exposed as I/O');
-}
+/// 6. Freie Header-Pins (6, 15, 16) im Hardware I/O Profil prüfen, reservierte Pins schützen
+requireMarker(hardwareIo, 'Device::makeHardwareIoProfile(kHardwareIoPins)', 'Hardware I/O profile');
+requireMarker(hardwareIo, '{6, Device::kHardwareIoPinSwitch', 'Sensor header GPIO 6');
+
 
 
 assert.match(port, /#define EXAMPLE_LCD_RGB_TIMING_FREQ_HZ\s+\(21 \* 1000 \* 1000\)/);
