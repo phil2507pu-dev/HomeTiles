@@ -33,7 +33,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@github.com"
-          git remote add upstream https://github.com
+          git remote add upstream https://github.com/GalusPeres/HomeTiles
           git fetch upstream --tags
 
           LATEST_TAG=$(git describe --tags --abbrev=0 upstream/main)
@@ -87,7 +87,7 @@ jobs:
       - name: Install ESP32 core and libraries
         run: |
           arduino-cli config init --overwrite
-          arduino-cli config add board_manager.additional_urls "https://githubusercontent.com"
+          arduino-cli config add board_manager.additional_urls https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
           arduino-cli core update-index
           arduino-cli core install "esp32:esp32@${ARDUINO_CORE_VERSION}"
           arduino-cli lib update-index
